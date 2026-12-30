@@ -58,14 +58,15 @@ def locale_answer_keys_match(variants, expected_locales=LOCALES):
 
 
 def synthetic_question(index=1):
+    labels = ["alpha", "beta", "gamma"]
     return {
-        "question": "Choose the invented token beta",
-        "options": ["alpha", "beta", "gamma"],
+        "question": "Choose the invented token " + labels[index],
+        "options": labels,
         "correct_index": index,
         "feedback": [
-            "FAIL: alpha is not the named token",
-            "PASS: beta is the named token",
-            "FAIL: gamma is not the named token",
+            ("PASS: " if i == index else "FAIL: ") + labels[i] +
+            (" is the named token" if i == index else " is not the named token")
+            for i in range(len(labels))
         ],
     }
 

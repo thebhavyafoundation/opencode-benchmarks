@@ -1,0 +1,26 @@
+name: Offline lesson verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'test_*.py'
+      - '.github/workflows/verify.yml'
+permissions:
+  contents: read
+concurrency:
+  group: public-lesson-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run synthetic lesson tests
+        run: python3 -I -B test_lessons.py -v
+      - name: Record revision
+        if: always()
+        run: echo "Revision $GITHUB_SHA · $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
